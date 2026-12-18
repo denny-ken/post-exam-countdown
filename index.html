@@ -42,20 +42,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   background-color:var(--yellow);background-size:150px 150px;background-position:-12px -8px}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 60%)}
 .hero>*{position:relative;z-index:1}
-.hero-label{text-align:center;font-size:15px;font-weight:800;letter-spacing:1px}
-.hero-label span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;display:inline-block}
-.big{text-align:center;font-size:118px;line-height:.9;font-weight:900;color:var(--red);-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;letter-spacing:-2px;white-space:nowrap}
-.big small{position:absolute;bottom:10px;font-size:30px;color:var(--ink);-webkit-text-stroke:0;letter-spacing:0;margin-left:4px}
+.hero-label{text-align:center;font-size:19px;font-weight:500;letter-spacing:2px;color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.big .num{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Arial,sans-serif;font-weight:700;letter-spacing:-4px;filter:drop-shadow(3px 3px 0 rgba(31,31,31,.85))}
+.big{text-align:center;font-size:118px;line-height:.9;font-weight:900;color:var(--red);-webkit-text-stroke:7px #fff;paint-order:stroke fill;letter-spacing:-2px;white-space:nowrap}
+.big small{position:absolute;bottom:12px;font-size:30px;font-weight:500;color:var(--ink);-webkit-text-stroke:0;letter-spacing:0;margin-left:8px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;filter:none}
 .hero-date{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .cc{display:flex;flex-direction:column;gap:1px}
 .cc:last-child{text-align:right}
 .cc .l{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--ink);opacity:.75}
 .cc .v{font-size:14px;font-weight:900;letter-spacing:.5px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 
-/* hint */
-.hint{background:#E6F0FB;border-color:var(--blue);box-shadow:4px 4px 0 var(--blue);font-size:14px;line-height:1.6;display:flex;gap:10px;align-items:flex-start}
-.hint b{color:var(--blue)}
-.hint button{flex:none;border:2px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
 
 /* check-in */
 .checkin{display:flex;flex-direction:column;gap:10px}
@@ -180,7 +176,6 @@ input:focus,textarea:focus{background:#FFF3C4}
   </div>
 
   <section class="card hero" id="hero"></section>
-  <div class="card hint" id="hint" hidden></div>
 
   <section class="checkin">
     <button class="cbtn" id="cbtn"></button>
@@ -233,11 +228,12 @@ var BADGES=[
 ];
 
 /* ---------- storage ---------- */
+function onlyOntime(c){var o={};if(c&&typeof c==='object')Object.keys(c).forEach(function(k){if(c[k]==='ontime')o[k]='ontime';});return o;}
 function blank(){return {name:'',checkins:{},badges:{},hintDismissed:false};}
 function load(){
   try{
     var s=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(s&&typeof s==='object') return {name:String(s.name||''),checkins:s.checkins&&typeof s.checkins==='object'?s.checkins:{},badges:s.badges&&typeof s.badges==='object'?s.badges:{},hintDismissed:!!s.hintDismissed};
+    if(s&&typeof s==='object') return {name:String(s.name||''),checkins:onlyOntime(s.checkins),badges:s.badges&&typeof s.badges==='object'?s.badges:{},hintDismissed:!!s.hintDismissed};
   }catch(e){}
   return blank();
 }
@@ -313,9 +309,8 @@ function stampSVG(b){
   '<circle cx="50" cy="50" r="45" fill="'+b.bg+'"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>'+
   ICONS[b.icon]+'</g></svg>';
 }
-/* daily stamp (red bunny face) and makeup check */
+/* daily stamp (red bunny face) */
 var DAY_STAMP='<svg class="mk" viewBox="0 0 100 100" aria-label="已蓋章"><g stroke="'+C.ink+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="52" r="44" fill="'+C.red+'"/>'+ICONS.face.replace(/stroke-width="2"/,'stroke-width="3"')+'</g></svg>';
-var MAKEUP='<svg class="mk" viewBox="0 0 100 100" aria-label="補簽"><circle cx="50" cy="52" r="42" fill="#DCE8F7" stroke="'+C.blue+'" stroke-width="6"/><path d="M30 53 L45 68 L72 36" fill="none" stroke="'+C.blue+'" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var FLAG='<svg class="flag" viewBox="16 4 76 94" aria-label="考試日"><path d="M24 92 L24 10" stroke="'+C.ink+'" stroke-width="8" stroke-linecap="round"/><path d="M24 12 L84 30 L24 50 Z" fill="'+C.red+'" stroke="'+C.ink+'" stroke-width="6" stroke-linejoin="round"/></svg>';
 /* hero card background: tone-on-tone bunny motifs, tiled like a credit-card pattern */
 var WD_EN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
@@ -386,15 +381,7 @@ function checkInToday(){
 }
 function tapDay(d){
   var T=todayStr();
-  if(d===T){checkInToday();return;}
-  if(diffDays(d,T)>0)return;
-  var label=md(d)+'（'+WD[wday(d)]+'）';
-  var v=S.checkins[d];
-  if(v){
-    confirmBox('取消 '+label+' 的紀錄？',v==='ontime'?'這天是準時簽到的紅色印章，取消後連續天數可能會中斷喔。':'這天是補簽（藍色勾勾）。','取消紀錄','danger',function(){setDay(d,null);toast('已取消 '+label+' 的紀錄');});
-  }else{
-    confirmBox(label+' 要補簽嗎？','補簽會用<b style="color:'+C.blue+'">藍色勾勾</b>標記，可以算進「累計天數」，但不算「連續天數」。','補簽','blue',function(){var n=setDay(d,'makeup');toast('已補簽 '+label);celebrate(n);});
-  }
+  if(d===T)checkInToday();
 }
 
 /* ---------- render ---------- */
@@ -426,7 +413,7 @@ function render(){
     $('nextBox').innerHTML='<div class="next">🏆 全部印章都收集完成了！你真的超厲害！</div>';
   }
 
-  renderCal();renderBadges();renderHint();
+  renderCal();renderBadges();
 }
 function monthRange(){
   var T=todayStr(),min=FIRST_MONTH,max='2027-03',tm=T.slice(0,7);
@@ -454,8 +441,8 @@ function renderCal(){
     h+='<div class="grid">'+WD.map(function(w){return '<div class="wh">'+w+'</div>';}).join('');
     for(var i=0;i<sw;i++)h+='<div class="day blank"></div>';
     for(var dd=1;dd<=dim;dd++){
-      var d=viewMonth+'-'+p2(dd),cs=cellState(d,T),fut=cs.cls.indexOf('future')>=0;
-      var inner='<span class="num">'+dd+'</span>'+(cs.v==='ontime'?DAY_STAMP:cs.v==='makeup'?MAKEUP:(d===EXAM?FLAG:''));
+      var d=viewMonth+'-'+p2(dd),cs=cellState(d,T),fut=d!==T;
+      var inner='<span class="num">'+dd+'</span>'+(cs.v==='ontime'?DAY_STAMP:(d===EXAM?FLAG:''));
       h+=fut?'<div class="day '+cs.cls.join(' ')+'">'+inner+'</div>':'<button class="day '+cs.cls.join(' ')+'" data-d="'+d+'" aria-label="'+md(d)+'">'+inner+'</button>';
     }
     h+='</div>';
@@ -465,15 +452,15 @@ function renderCal(){
     h+='<div class="calnav"><button class="navbtn" data-wnav="-7" aria-label="上一週">‹</button><div class="t num">'+md(weekStart)+' – '+md(we)+'<small>'+(weekStart===addDays(T,-wday(T))?'這一週':'&nbsp;')+'</small></div><button class="navbtn" data-wnav="7" aria-label="下一週">›</button></div><div class="week">';
     for(var j=0;j<7;j++){
       var d2=addDays(weekStart,j),c2=cellState(d2,T),f2=c2.cls.indexOf('future')>=0;
-      var s=c2.v==='ontime'?'已蓋章 🎉':c2.v==='makeup'?'補簽完成':d2===EXAM?'🚩 考試日！':f2?'還沒到':d2===T?'今天還沒簽到，讀完記得來蓋章':'沒有簽到（點一下可補簽）';
-      var mk=c2.v==='ontime'?DAY_STAMP:c2.v==='makeup'?MAKEUP:'';
-      var tag=f2?'div':'button';
-      h+='<'+tag+' class="wrow '+c2.cls.join(' ')+'"'+(f2?'':' data-d="'+d2+'"')+'><div class="d num">'+md(d2)+'<small>星期'+WD[wday(d2)]+'</small></div><div class="s">'+s+'</div>'+mk+'</'+tag+'>';
+      var s=c2.v==='ontime'?'已蓋章 🎉':d2===EXAM?'🚩 考試日！':f2?'還沒到':d2===T?'今天還沒簽到，讀完記得來蓋章':'沒有簽到';
+      var mk=c2.v==='ontime'?DAY_STAMP:'';
+      var tag=d2===T?'button':'div';
+      h+='<'+tag+' class="wrow '+c2.cls.join(' ')+'"'+(d2===T?' data-d="'+d2+'"':'')+'><div class="d num">'+md(d2)+'<small>星期'+WD[wday(d2)]+'</small></div><div class="s">'+s+'</div>'+mk+'</'+tag+'>';
     }
     h+='</div>';
   }
   $('cal').innerHTML=h;
-  $('legend').innerHTML='<span>'+DAY_STAMP+'準時簽到</span><span>'+MAKEUP+'補簽</span><span>🚩 考試日</span>';
+  $('legend').innerHTML='<span>'+DAY_STAMP+'已簽到</span><span>'+FLAG.replace('class="flag"','class="mk"')+'考試日</span>';
 }
 function renderBadges(){
   var n=0,h='';
@@ -482,13 +469,6 @@ function renderBadges(){
   $('badges').innerHTML=h;$('bcount').textContent=n+' / '+BADGES.length;
 }
 function isStandalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}
-function renderHint(){
-  var el=$('hint');
-  if(S.hintDismissed||isStandalone()){el.hidden=true;return;}
-  el.hidden=false;
-  el.innerHTML='<div style="flex:1">📲 <b>小提醒</b>：用 Safari 打開，按下方的「分享」⬆️ →「加入主畫面」，就能像 App 一樣使用，紀錄也比較不會被清掉。</div><button id="hintOk">知道了</button>';
-  $('hintOk').onclick=function(){S.hintDismissed=true;save();renderHint();};
-}
 
 /* ---------- settings / backup ---------- */
 function encodeBackup(){var b=new TextEncoder().encode(JSON.stringify({name:S.name,checkins:S.checkins,badges:S.badges}));var s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return 'BUNNY1.'+btoa(s);}
@@ -512,7 +492,7 @@ function openSettings(){
     var n=Object.keys(o.checkins).length;
     confirmBox('確定要匯入嗎？','備份裡有 '+n+' 天的簽到紀錄，會取代目前手機上的紀錄。','匯入','blue',function(){
       S.name=String(o.name||'');S.checkins={};
-      Object.keys(o.checkins).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(o.checkins[k]==='ontime'||o.checkins[k]==='makeup'))S.checkins[k]=o.checkins[k];});
+      Object.keys(o.checkins).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&o.checkins[k]==='ontime')S.checkins[k]=o.checkins[k];});
       S.badges=o.badges&&typeof o.badges==='object'?o.badges:{};syncBadges();save();closeModal(m);render();toast('匯入完成！');});
   };
   m.querySelector('#doReset').onclick=function(){
@@ -542,7 +522,7 @@ $('cal').addEventListener('click',function(e){
 $('badges').addEventListener('click',function(e){
   var t=e.target.closest('[data-b]');if(!t)return;
   var b=BADGES.filter(function(x){return x.id===t.dataset.b;})[0],got=S.badges[b.id];
-  var m=openModal('<div class="center"><div style="width:150px;margin:0 auto 8px;'+(got?'':'filter:grayscale(1);opacity:.3')+'">'+stampSVG(b)+'</div><h3>'+(got?b.name:'還沒解鎖的印章')+'</h3><p>'+(got?md(got)+' 獲得 ・ '+cond(b)+'達成':'條件：'+cond(b)+'簽到'+(b.type==='streak'?'（補簽不算連續）':'（補簽也算）'))+'</p><div class="btns"><button class="btn" data-x>關閉</button></div></div>',{mid:true});
+  var m=openModal('<div class="center"><div style="width:150px;margin:0 auto 8px;'+(got?'':'filter:grayscale(1);opacity:.3')+'">'+stampSVG(b)+'</div><h3>'+(got?b.name:'還沒解鎖的印章')+'</h3><p>'+(got?md(got)+' 獲得 ・ '+cond(b)+'達成':'條件：'+cond(b)+'簽到')+'</p><div class="btns"><button class="btn" data-x>關閉</button></div></div>',{mid:true});
   m.querySelector('[data-x]').onclick=function(){closeModal(m);};
 });
 var lastDay=todayStr();
