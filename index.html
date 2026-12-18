@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="郵政倒數">
+<meta name="theme-color" content="#FBF5E6">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<title>郵政考試倒數</title>
+<style>
+:root{
+  --cream:#FBF5E6; --paper:#FFFFFF; --ink:#1F1F1F; --muted:#7A7468;
+  --red:#E0362C; --blue:#1F5FAE; --navy:#183E7A; --yellow:#F7C531; --green:#2F8F4E; --orange:#F08A24;
+  --line:3px solid var(--ink); --shadow:4px 4px 0 var(--ink); --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px);
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{background:var(--paper);border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"PingFang TC",sans-serif;font-variant-numeric:tabular-nums}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.hello{font-size:17px;font-weight:700}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:var(--line);background:var(--paper);display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink)}
+.iconbtn:active{transform:translate(2px,2px);box-shadow:none}
+
+/* hero */
+.hero{background:var(--yellow);position:relative;overflow:hidden;padding:20px 18px 16px}
+.hero::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:#FFDD6B;border:var(--line)}
+.hero-row{position:relative;display:flex;align-items:flex-end;gap:6px}
+.hero .bunny{width:104px;flex:none;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+.hero-text{flex:1;text-align:right}
+.hero-label{font-size:15px;font-weight:700}
+.big{font-size:104px;line-height:.92;font-weight:900;color:var(--red);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;letter-spacing:-2px}
+.big small{font-size:28px;-webkit-text-stroke:0;color:var(--ink);letter-spacing:0;margin-left:4px}
+.hero-date{position:relative;margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.pill{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+
+/* hint */
+.hint{background:#E6F0FB;border-color:var(--blue);box-shadow:4px 4px 0 var(--blue);font-size:14px;line-height:1.6;display:flex;gap:10px;align-items:flex-start}
+.hint b{color:var(--blue)}
+.hint button{flex:none;border:2px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+
+/* check-in */
+.checkin{display:flex;flex-direction:column;gap:10px}
+.cbtn{width:100%;min-height:76px;border:var(--line);border-radius:999px;background:var(--red);color:#fff;font-size:21px;font-weight:800;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:1px;transition:transform .08s}
+.cbtn:active{transform:translate(4px,4px);box-shadow:none}
+.cbtn.done{background:var(--green)}
+.cbtn .sub{display:block;font-size:12px;font-weight:600;opacity:.9;letter-spacing:0}
+.quote{text-align:center;font-size:14px;color:var(--muted);min-height:20px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--paper);border:var(--line);border-radius:18px;padding:10px 6px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.stat .v{font-size:30px;font-weight:900;line-height:1.1}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700}
+.stat:nth-child(1) .v{color:var(--red)}
+.stat:nth-child(2) .v{color:var(--blue)}
+.stat:nth-child(3) .v{color:var(--green)}
+.next{margin-top:12px;font-size:14px;font-weight:700}
+.bar{margin-top:8px;height:16px;border:var(--line);border-radius:999px;background:var(--cream);overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--yellow) 0 10px,#FFDD6B 10px 20px);border-right:3px solid var(--ink);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* section titles */
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-h h2{margin:0;font-size:19px;font-weight:900}
+.tabs{display:flex;border:var(--line);border-radius:999px;overflow:hidden}
+.tabs button{border:0;background:var(--paper);padding:7px 14px;font-weight:800;font-size:14px;min-height:36px}
+.tabs button.on{background:var(--blue);color:#fff}
+
+/* calendar */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calnav .t{font-weight:900;font-size:17px;text-align:center}
+.calnav .t small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.navbtn{width:40px;height:40px;border-radius:50%;border:var(--line);background:var(--paper);font-size:18px;font-weight:900;display:grid;place-items:center}
+.navbtn:disabled{opacity:.25}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wh{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding-bottom:2px}
+.wh:first-child,.wh:last-child{color:var(--red)}
+.day{position:relative;aspect-ratio:1/1.18;border:2px solid #E3DccB;border-radius:12px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:3px;font-size:13px;font-weight:800}
+.day.blank{border:0;background:transparent}
+.day.future{color:#BDB5A4;border-style:dashed;background:transparent}
+.day.today{border:3px solid var(--ink);background:#FFF3C4}
+.day.exam{background:#FFE2DF;border-color:var(--red)}
+.day .mk{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:56%;max-width:28px}
+.day .flag{position:absolute;bottom:2px;font-size:10px;color:var(--red);font-weight:900}
+button.day{cursor:pointer}
+button.day:active{transform:scale(.94)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted);font-weight:700}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{width:18px;height:18px}
+
+/* week */
+.week{display:flex;flex-direction:column;gap:8px}
+.wrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:2px solid #E3DCCB;border-radius:16px;background:var(--cream);padding:8px 12px;text-align:left}
+.wrow.today{border:3px solid var(--ink);background:#FFF3C4}
+.wrow.future{background:transparent;border-style:dashed;color:#A9A190}
+.wrow.exam{background:#FFE2DF;border-color:var(--red)}
+.wrow .d{width:58px;font-weight:900;font-size:17px;line-height:1.1}
+.wrow .d small{display:block;font-size:12px;color:var(--muted)}
+.wrow .s{flex:1;font-size:14px;font-weight:700}
+.wrow .mk{width:38px;height:38px}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.badge{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.badge svg{width:84px;height:84px}
+.badge.locked svg{filter:grayscale(1);opacity:.28}
+.badge .n{font-size:13px;font-weight:800;line-height:1.2}
+.badge .c{font-size:11px;color:var(--muted);font-weight:700}
+.badge.locked .n{color:#A9A190}
+
+.foot{text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(31,31,31,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 16px);animation:fade .2s}
+.modal{width:100%;max-width:440px;background:var(--paper);border:var(--line);border-radius:26px;box-shadow:var(--shadow);padding:22px 20px;animation:up .28s cubic-bezier(.3,1.3,.5,1);max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 8px;font-size:20px;font-weight:900}
+.modal p{margin:0 0 14px;line-height:1.6;font-size:15px;color:#3b3833}
+.modal .center{text-align:center}
+.modal .center svg{width:100%;height:auto;display:block}
+.btns{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;min-height:50px;border:var(--line);border-radius:999px;background:var(--paper);font-weight:800;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.pri{background:var(--red);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.danger{background:#fff;color:var(--red);border-color:var(--red);box-shadow:3px 3px 0 var(--red)}
+input[type=text],textarea{width:100%;font:inherit;font-size:17px;border:var(--line);border-radius:14px;padding:12px 14px;background:var(--cream);margin-bottom:12px;outline:none}
+textarea{font-size:12px;font-family:ui-monospace,Menlo,monospace;min-height:84px;resize:vertical;word-break:break-all}
+input:focus,textarea:focus{background:#FFF3C4}
+.set-sec{border-top:2px dashed #E3DCCB;padding-top:14px;margin-top:14px}
+.set-sec h4{margin:0 0 6px;font-size:15px}
+.set-sec .tip{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.5}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (min-height:600px){.mask.mid{align-items:center}}
+
+/* stamp overlay */
+.stampfx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;background:rgba(251,245,230,.7);animation:fadeout 1.9s forwards}
+.stampfx svg{width:210px;height:210px;animation:stampdown .55s cubic-bezier(.2,1.6,.4,1) both}
+.stampfx .msg{font-size:20px;font-weight:900;background:var(--paper);border:var(--line);border-radius:999px;padding:8px 18px;box-shadow:var(--shadow);animation:up .4s .3s both}
+@keyframes stampdown{0%{transform:scale(2.6) rotate(-25deg);opacity:0}60%{transform:scale(.88) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-10deg)}}
+@keyframes fadeout{0%,75%{opacity:1}100%{opacity:0}}
+
+/* celebrate */
+.celebrate .bigstamp{width:170px;height:170px;display:block;margin:4px auto 10px;animation:spin .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes spin{from{transform:scale(.2) rotate(-200deg);opacity:0}}
+.kicker{display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px;margin-bottom:8px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border:1.5px solid var(--ink);animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:80;animation:up .25s;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="hello" id="hello">加油！</div>
+    <button class="iconbtn" id="btnSet" aria-label="設定">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+
+  <section class="card hero" id="hero"></section>
+  <div class="card hint" id="hint" hidden></div>
+
+  <section class="checkin">
+    <button class="cbtn" id="cbtn"></button>
+    <div class="quote" id="quote"></div>
+  </section>
+
+  <section>
+    <div class="stats" id="stats"></div>
+    <div class="card" style="margin-top:12px;padding:14px 16px" id="nextBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h">
+      <h2>讀書日程表</h2>
+      <div class="tabs" role="tablist">
+        <button id="tabM" class="on" role="tab">月曆</button>
+        <button id="tabW" role="tab">本週</button>
+      </div>
+    </div>
+    <div id="cal"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><h2>印章收藏冊</h2><span class="num" id="bcount" style="font-weight:900"></span></div>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <div class="foot">紀錄只存在這支手機的瀏覽器裡，不需要登入<br>記得偶爾到「設定」複製備份碼喔</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var EXAM='2027-03-21', KEY='postExamCountdown.v1', FIRST_MONTH='2026-12';
+var WD=['日','一','二','三','四','五','六'];
+var C={ink:'#1F1F1F',red:'#E0362C',blue:'#1F5FAE',navy:'#183E7A',yellow:'#F7C531',green:'#2F8F4E',orange:'#F08A24',cream:'#FBF5E6'};
+var QUOTES=['今天的努力，是考場上的底氣。','一天一點點，上榜不是夢！','小兔子幫你蓋章了，好棒！','讀書辛苦了，早點休息喔。','持續就是最強的天賦。','離金榜又近了一步！','今天也有好好前進，給自己拍拍手。','慢慢來，比較快。','你比昨天的自己更厲害了。','考試那天，你會感謝今天的自己。','穩穩地，一步一步來。','累了就喝口水，明天繼續加油！','把今天做好，就是最好的準備。','郵差小兔在終點等你～','有讀就有分，今天賺到了！'];
+
+var BADGES=[
+ {id:'first',name:'新手小兔章',type:'total',n:1,icon:'face',bg:C.yellow},
+ {id:'s3',name:'紅蘿蔔章',type:'streak',n:3,icon:'carrot',bg:C.green},
+ {id:'s7',name:'一週達人章',type:'streak',n:7,icon:'seven',bg:C.red},
+ {id:'s14',name:'郵差小兔章',type:'streak',n:14,icon:'mail',bg:C.blue},
+ {id:'s21',name:'習慣養成章',type:'streak',n:21,icon:'sprout',bg:C.yellow},
+ {id:'s30',name:'滿月金章',type:'streak',n:30,icon:'moon',bg:C.navy},
+ {id:'t50',name:'堅持之星章',type:'total',n:50,icon:'star',bg:C.red},
+ {id:'s60',name:'郵筒章',type:'streak',n:60,icon:'mailbox',bg:C.yellow},
+ {id:'t80',name:'金榜小兔大獎章',type:'total',n:80,icon:'crown',bg:C.red}
+];
+
+/* ---------- storage ---------- */
+function blank(){return {name:'',checkins:{},badges:{},hintDismissed:false};}
+function load(){
+  try{
+    var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&typeof s==='object') return {name:String(s.name||''),checkins:s.checkins&&typeof s.checkins==='object'?s.checkins:{},badges:s.badges&&typeof s.badges==='object'?s.badges:{},hintDismissed:!!s.hintDismissed};
+  }catch(e){}
+  return blank();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('無法儲存紀錄，請確認沒有開啟「無痕瀏覽」');}}
+var S=load();
+
+/* ---------- dates (Asia/Taipei) ---------- */
+function p2(n){return (n<10?'0':'')+n;}
+function todayStr(){
+  var q=new URLSearchParams(location.search).get('today');
+  if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
+  try{
+    var parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    var o={};parts.forEach(function(p){o[p.type]=p.value;});
+    return o.year+'-'+o.month+'-'+o.day;
+  }catch(e){var d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate());}
+}
+function toUTC(s){var a=s.split('-').map(Number);return Date.UTC(a[0],a[1]-1,a[2]||1);}
+function fromUTC(t){var d=new Date(t);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate());}
+function addDays(s,n){return fromUTC(toUTC(s)+n*864e5);}
+function diffDays(a,b){return Math.round((toUTC(a)-toUTC(b))/864e5);}
+function wday(s){return new Date(toUTC(s)).getUTCDay();}
+function md(s){var a=s.split('-');return (+a[1])+'/'+(+a[2]);}
+function addMonth(ym,n){var a=ym.split('-').map(Number);var t=a[0]*12+(a[1]-1)+n;return Math.floor(t/12)+'-'+p2(t%12+1);}
+
+/* ---------- stats & badges ---------- */
+function stats(){
+  var T=todayStr(),c=S.checkins,cur=0,d=c[T]==='ontime'?T:addDays(T,-1);
+  while(c[d]==='ontime'){cur++;d=addDays(d,-1);}
+  var on=Object.keys(c).filter(function(k){return c[k]==='ontime';}).sort(),best=0,run=0,prev=null;
+  on.forEach(function(k){run=(prev&&diffDays(k,prev)===1)?run+1:1;if(run>best)best=run;prev=k;});
+  return {cur:cur,best:best,total:Object.keys(c).length};
+}
+function earned(b,st){return b.type==='total'?st.total>=b.n:st.best>=b.n;}
+function syncBadges(){
+  var st=stats(),newly=[];
+  BADGES.forEach(function(b){
+    if(earned(b,st)){if(!S.badges[b.id]){S.badges[b.id]=todayStr();newly.push(b);}}
+    else delete S.badges[b.id];
+  });
+  return newly;
+}
+function cond(b){return (b.type==='total'?'累計 ':'連續 ')+b.n+' 天';}
+
+/* ---------- SVG art (original picture-book bunny) ---------- */
+function bunnySVG(dress){
+  return '<svg class="bunny" viewBox="0 0 120 165" aria-hidden="true"><g stroke="'+C.ink+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+
+  '<ellipse cx="31" cy="124" rx="9" ry="14" fill="#fff" transform="rotate(25 31 124)"/>'+
+  '<ellipse cx="89" cy="118" rx="9" ry="14" fill="#fff" transform="rotate(-35 89 118)"/>'+
+  '<path d="M40 106 L80 106 L93 150 L27 150 Z" fill="'+dress+'"/>'+
+  '<ellipse cx="47" cy="155" rx="12" ry="6.5" fill="#fff"/><ellipse cx="73" cy="155" rx="12" ry="6.5" fill="#fff"/>'+
+  '<path d="M45 64 C37 34 39 9 47 9 C55 9 57 34 56 62 Z" fill="#fff"/>'+
+  '<path d="M75 64 C83 34 81 9 73 9 C65 9 63 34 64 62 Z" fill="#fff"/>'+
+  '<ellipse cx="60" cy="82" rx="34" ry="28" fill="#fff"/>'+
+  '<path d="M56 90 L64 98 M64 90 L56 98" stroke-width="3.2"/></g>'+
+  '<circle cx="48" cy="80" r="3.8" fill="'+C.ink+'"/><circle cx="72" cy="80" r="3.8" fill="'+C.ink+'"/></svg>';
+}
+function starPts(cx,cy,R,r){var s=[];for(var i=0;i<10;i++){var a=(-90+i*36)*Math.PI/180,rr=i%2?r:R;s.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));}return s.join(' ');}
+function mbox(x,color){return '<path d="M'+x+' 76 L'+x+' 46 Q'+x+' 34 '+(x+10)+' 34 Q'+(x+20)+' 34 '+(x+20)+' 46 L'+(x+20)+' 76 Z" fill="'+color+'"/><rect x="'+(x+4)+'" y="46" width="12" height="3.5" fill="'+C.ink+'" stroke="none"/>';}
+var ICONS={
+  face:'<path d="M40 44 C36 26 38 15 43 15 C48 15 49 28 47 44Z" fill="#fff"/><path d="M60 44 C64 26 62 15 57 15 C52 15 51 28 53 44Z" fill="#fff"/><ellipse cx="50" cy="56" rx="20" ry="16" fill="#fff"/><path d="M48 60 L52 64 M52 60 L48 64" stroke-width="2"/><circle cx="43.5" cy="54.5" r="2.2" fill="'+C.ink+'" stroke="none"/><circle cx="56.5" cy="54.5" r="2.2" fill="'+C.ink+'" stroke="none"/>',
+  carrot:'<path d="M50 80 L38 42 Q50 34 62 42 Z" fill="'+C.orange+'"/><path d="M43 52 L48 52 M46 62 L51 62 M48 70 L52 70" stroke-width="2"/><path d="M50 38 Q44 22 38 26 M50 38 Q50 18 55 21 M50 38 Q58 24 63 29" stroke="#fff" stroke-width="4" fill="none"/>',
+  seven:'<text x="50" y="66" text-anchor="middle" font-size="46" font-weight="900" fill="#fff" stroke="'+C.ink+'" stroke-width="2.5" paint-order="stroke" font-family="ui-rounded,-apple-system,sans-serif">7</text><text x="50" y="80" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" stroke="none" font-family="-apple-system,PingFang TC,sans-serif">天</text>',
+  mail:'<rect x="27" y="36" width="46" height="31" rx="4" fill="#fff"/><path d="M28 38 L50 55 L72 38" fill="none"/><path d="M50 66 C44 61 44 57 47 56 C49 55 50 57 50 57 C50 57 51 55 53 56 C56 57 56 61 50 66Z" fill="'+C.red+'" stroke-width="1.5"/>',
+  sprout:'<path d="M50 70 L50 44" stroke-width="3.5"/><path d="M50 54 Q34 54 31 38 Q47 37 50 54Z" fill="#7BC67E"/><path d="M50 47 Q64 43 69 28 Q52 30 50 47Z" fill="#7BC67E"/><path d="M38 68 L62 68 L58 82 L42 82 Z" fill="'+C.orange+'"/>',
+  moon:'<circle cx="48" cy="52" r="23" fill="'+C.yellow+'"/><circle cx="59" cy="45" r="19" fill="'+C.navy+'" stroke="none"/><polygon points="'+starPts(66,66,6,2.6)+'" fill="#fff" stroke-width="1.5"/><polygon points="'+starPts(70,30,4.5,2)+'" fill="#fff" stroke-width="1.5"/>',
+  star:'<polygon points="'+starPts(50,53,27,11)+'" fill="'+C.yellow+'"/>',
+  mailbox:mbox(27,C.green)+mbox(53,C.red),
+  crown:'<polygon points="29,68 29,40 40,53 50,32 60,53 71,40 71,68" fill="'+C.yellow+'"/><rect x="29" y="68" width="42" height="8" fill="'+C.yellow+'"/><circle cx="50" cy="31" r="3.5" fill="#fff"/><circle cx="29" cy="39" r="3" fill="#fff"/><circle cx="71" cy="39" r="3" fill="#fff"/>'
+};
+function stampSVG(b){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="'+C.ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+
+  '<circle cx="50" cy="50" r="45" fill="'+b.bg+'"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>'+
+  ICONS[b.icon]+'</g></svg>';
+}
+/* daily stamp (red bunny face) and makeup check */
+var DAY_STAMP='<svg class="mk" viewBox="0 0 100 100" aria-label="已蓋章"><g stroke="'+C.ink+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="52" r="44" fill="'+C.red+'"/>'+ICONS.face.replace(/stroke-width="2"/,'stroke-width="3"')+'</g></svg>';
+var MAKEUP='<svg class="mk" viewBox="0 0 100 100" aria-label="補簽"><circle cx="50" cy="52" r="42" fill="#DCE8F7" stroke="'+C.blue+'" stroke-width="6"/><path d="M30 53 L45 68 L72 36" fill="none" stroke="'+C.blue+'" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var BIG_STAMP='<svg viewBox="0 0 100 100"><g stroke="'+C.ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="46" fill="'+C.red+'"/><circle cx="50" cy="50" r="39" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>'+ICONS.face+'</g><text x="50" y="86" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="-apple-system,PingFang TC,sans-serif">今日完成</text></svg>';
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2200);}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+
+var modalStack=[];
+function openModal(html,opts){
+  opts=opts||{};
+  var m=document.createElement('div');m.className='mask'+(opts.mid?' mid':'');
+  m.innerHTML='<div class="modal'+(opts.cls?' '+opts.cls:'')+'" role="dialog" aria-modal="true">'+html+'</div>';
+  if(!opts.locked) m.addEventListener('click',function(e){if(e.target===m)closeModal(m);});
+  document.body.appendChild(m);modalStack.push(m);
+  return m;
+}
+function closeModal(m){m=m||modalStack[modalStack.length-1];if(!m)return;m.remove();modalStack=modalStack.filter(function(x){return x!==m;});if(m._onclose)m._onclose();}
+function confirmBox(title,text,okLabel,okCls,onOk){
+  var m=openModal('<h3>'+title+'</h3><p>'+text+'</p><div class="btns"><button class="btn" data-x>算了</button><button class="btn '+(okCls||'pri')+'" data-ok>'+okLabel+'</button></div>');
+  m.querySelector('[data-x]').onclick=function(){closeModal(m);};
+  m.querySelector('[data-ok]').onclick=function(){closeModal(m);onOk();};
+}
+
+/* ---------- actions ---------- */
+function setDay(d,val){
+  if(val) S.checkins[d]=val; else delete S.checkins[d];
+  var newly=syncBadges();save();render();return newly;
+}
+function celebrate(list){
+  if(!list.length)return;
+  var b=list.shift();
+  confetti();
+  var m=openModal('<div class="center"><div class="kicker">解鎖新印章！</div><div class="bigstamp">'+stampSVG(b)+'</div><h3>'+b.name+'</h3><p>'+cond(b)+'達成！'+esc(rand(QUOTES))+'</p><div class="btns"><button class="btn pri" data-ok>收進收藏冊</button></div></div>',{cls:'celebrate',mid:true});
+  m.querySelector('[data-ok]').onclick=function(){closeModal(m);};
+  m._onclose=function(){setTimeout(function(){celebrate(list);},250);};
+}
+function confetti(){
+  var box=document.createElement('div');box.className='confetti';
+  var cols=[C.red,C.blue,C.yellow,C.green,'#fff',C.orange];
+  for(var i=0;i<46;i++){var p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=rand(cols);p.style.animationDuration=(1.6+Math.random()*1.6)+'s';p.style.animationDelay=(Math.random()*.5)+'s';p.style.borderRadius=Math.random()<.4?'50%':'2px';box.appendChild(p);}
+  document.body.appendChild(box);setTimeout(function(){box.remove();},4000);
+}
+function checkInToday(){
+  var T=todayStr();
+  if(S.checkins[T]){
+    confirmBox('取消今天的簽到？','如果是不小心按到，可以在這裡取消。','取消簽到','danger',function(){setDay(T,null);toast('已取消今天的簽到');});
+    return;
+  }
+  var newly=setDay(T,'ontime');buzz();
+  var q=rand(QUOTES);$('quote').textContent=q;
+  var fx=document.createElement('div');fx.className='stampfx';fx.innerHTML=BIG_STAMP+'<div class="msg">今天也完成了！</div>';
+  document.body.appendChild(fx);
+  setTimeout(function(){fx.remove();celebrate(newly);},1900);
+}
+function tapDay(d){
+  var T=todayStr();
+  if(d===T){checkInToday();return;}
+  if(diffDays(d,T)>0)return;
+  var label=md(d)+'（'+WD[wday(d)]+'）';
+  var v=S.checkins[d];
+  if(v){
+    confirmBox('取消 '+label+' 的紀錄？',v==='ontime'?'這天是準時簽到的紅色印章，取消後連續天數可能會中斷喔。':'這天是補簽（藍色勾勾）。','取消紀錄','danger',function(){setDay(d,null);toast('已取消 '+label+' 的紀錄');});
+  }else{
+    confirmBox(label+' 要補簽嗎？','補簽會用<b style="color:'+C.blue+'">藍色勾勾</b>標記，可以算進「累計天數」，但不算「連續天數」。','補簽','blue',function(){var n=setDay(d,'makeup');toast('已補簽 '+label);celebrate(n);});
+  }
+}
+
+/* ---------- render ---------- */
+var view='month', viewMonth=null, weekStart=null;
+function render(){
+  var T=todayStr(),st=stats(),left=diffDays(EXAM,T);
+  $('hello').textContent=S.name?S.name+'，加油！':'加油！';
+  var big,label;
+  if(left>0){label='距離中華郵政考試還有';big='<span class="num">'+left+'</span><small>天</small>';}
+  else if(left===0){label='今天就是考試日！';big='<span class="num" style="font-size:64px">GO!</span>';}
+  else{label='考試結束了';big='<span class="num" style="font-size:52px">辛苦了</span>';}
+  $('hero').innerHTML='<div class="hero-row">'+bunnySVG(C.red)+'<div class="hero-text"><div class="hero-label">'+label+'</div><div class="big">'+big+'</div></div></div>'+
+    '<div class="hero-date"><span class="pill">考試日 2027/3/21（日）</span><span class="pill num">今天 '+md(T)+'（'+WD[wday(T)]+'）</span></div>';
+
+  var done=!!S.checkins[T];
+  $('cbtn').className='cbtn'+(done?' done':'');
+  $('cbtn').innerHTML=done?'<span>今天已完成 ✓<span class="sub">不小心按到？再按一次可以取消</span></span>':'<span>今天讀完了，蓋章！</span>';
+  if(!done&&!$('quote').dataset.set){$('quote').textContent='讀完書記得回來簽到喔 🐰';}
+
+  $('stats').innerHTML='<div class="stat"><div class="v num">'+st.cur+'</div><div class="k">連續天數</div></div><div class="stat"><div class="v num">'+st.best+'</div><div class="k">最長連續</div></div><div class="stat"><div class="v num">'+st.total+'</div><div class="k">累計天數</div></div>';
+
+  var nb=BADGES.filter(function(b){return !S.badges[b.id];})[0];
+  if(nb){
+    var have=nb.type==='total'?st.total:st.cur, need=Math.max(nb.n-have,0), pct=Math.min(100,Math.round(have/nb.n*100));
+    $('nextBox').innerHTML='<div class="next">🎯 再'+(nb.type==='total'?'累計':'連續')+'簽到 <span class="num" style="color:'+C.red+';font-size:18px">'+need+'</span> 天，解鎖「'+nb.name+'」</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  }else{
+    $('nextBox').innerHTML='<div class="next">🏆 全部印章都收集完成了！你真的超厲害！</div>';
+  }
+
+  renderCal();renderBadges();renderHint();
+}
+function monthRange(){
+  var T=todayStr(),min=FIRST_MONTH,max='2027-03',tm=T.slice(0,7);
+  Object.keys(S.checkins).forEach(function(k){if(k.slice(0,7)<min)min=k.slice(0,7);});
+  if(tm<min)min=tm; if(tm>max)max=tm;
+  return [min,max];
+}
+function cellState(d,T){
+  var cls=[],v=S.checkins[d];
+  if(d===T)cls.push('today');
+  if(diffDays(d,T)>0)cls.push('future');
+  if(d===EXAM)cls.push('exam');
+  return {cls:cls,v:v};
+}
+function renderCal(){
+  var T=todayStr(),h='';
+  $('tabM').className=view==='month'?'on':'';$('tabW').className=view==='week'?'on':'';
+  if(view==='month'){
+    var r=monthRange();
+    if(!viewMonth){viewMonth=T.slice(0,7);}
+    if(viewMonth<r[0])viewMonth=r[0]; if(viewMonth>r[1])viewMonth=r[1];
+    var y=+viewMonth.slice(0,4),m=+viewMonth.slice(5,7),first=viewMonth+'-01',sw=wday(first),dim=new Date(Date.UTC(y,m,0)).getUTCDate(),cnt=0;
+    for(var k in S.checkins){if(k.slice(0,7)===viewMonth)cnt++;}
+    h+='<div class="calnav"><button class="navbtn" data-nav="-1" aria-label="上個月"'+(viewMonth<=r[0]?' disabled':'')+'>‹</button><div class="t">'+y+' 年 '+m+' 月<small>本月已簽到 '+cnt+' 天</small></div><button class="navbtn" data-nav="1" aria-label="下個月"'+(viewMonth>=r[1]?' disabled':'')+'>›</button></div>';
+    h+='<div class="grid">'+WD.map(function(w){return '<div class="wh">'+w+'</div>';}).join('');
+    for(var i=0;i<sw;i++)h+='<div class="day blank"></div>';
+    for(var dd=1;dd<=dim;dd++){
+      var d=viewMonth+'-'+p2(dd),cs=cellState(d,T),fut=cs.cls.indexOf('future')>=0;
+      var inner='<span class="num">'+dd+'</span>'+(cs.v==='ontime'?DAY_STAMP:cs.v==='makeup'?MAKEUP:(d===EXAM?'<span class="flag">🚩考試</span>':''));
+      h+=fut?'<div class="day '+cs.cls.join(' ')+'">'+inner+'</div>':'<button class="day '+cs.cls.join(' ')+'" data-d="'+d+'" aria-label="'+md(d)+'">'+inner+'</button>';
+    }
+    h+='</div>';
+  }else{
+    if(!weekStart)weekStart=addDays(T,-wday(T));
+    var we=addDays(weekStart,6);
+    h+='<div class="calnav"><button class="navbtn" data-wnav="-7" aria-label="上一週">‹</button><div class="t num">'+md(weekStart)+' – '+md(we)+'<small>'+(weekStart===addDays(T,-wday(T))?'這一週':'&nbsp;')+'</small></div><button class="navbtn" data-wnav="7" aria-label="下一週">›</button></div><div class="week">';
+    for(var j=0;j<7;j++){
+      var d2=addDays(weekStart,j),c2=cellState(d2,T),f2=c2.cls.indexOf('future')>=0;
+      var s=c2.v==='ontime'?'已蓋章 🎉':c2.v==='makeup'?'補簽完成':d2===EXAM?'🚩 考試日！':f2?'還沒到':d2===T?'今天還沒簽到，讀完記得來蓋章':'沒有簽到（點一下可補簽）';
+      var mk=c2.v==='ontime'?DAY_STAMP:c2.v==='makeup'?MAKEUP:'';
+      var tag=f2?'div':'button';
+      h+='<'+tag+' class="wrow '+c2.cls.join(' ')+'"'+(f2?'':' data-d="'+d2+'"')+'><div class="d num">'+md(d2)+'<small>星期'+WD[wday(d2)]+'</small></div><div class="s">'+s+'</div>'+mk+'</'+tag+'>';
+    }
+    h+='</div>';
+  }
+  $('cal').innerHTML=h;
+  $('legend').innerHTML='<span>'+DAY_STAMP+'準時簽到</span><span>'+MAKEUP+'補簽</span><span>🚩 考試日</span>';
+}
+function renderBadges(){
+  var n=0,h='';
+  BADGES.forEach(function(b){var got=S.badges[b.id];if(got)n++;
+    h+='<button class="badge'+(got?'':' locked')+'" data-b="'+b.id+'">'+stampSVG(b)+'<span class="n">'+(got?b.name:'？？？')+'</span><span class="c">'+(got?md(got)+' 獲得':cond(b))+'</span></button>';});
+  $('badges').innerHTML=h;$('bcount').textContent=n+' / '+BADGES.length;
+}
+function isStandalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}
+function renderHint(){
+  var el=$('hint');
+  if(S.hintDismissed||isStandalone()){el.hidden=true;return;}
+  el.hidden=false;
+  el.innerHTML='<div style="flex:1">📲 <b>小提醒</b>：用 Safari 打開，按下方的「分享」⬆️ →「加入主畫面」，就能像 App 一樣使用，紀錄也比較不會被清掉。</div><button id="hintOk">知道了</button>';
+  $('hintOk').onclick=function(){S.hintDismissed=true;save();renderHint();};
+}
+
+/* ---------- settings / backup ---------- */
+function encodeBackup(){var b=new TextEncoder().encode(JSON.stringify({name:S.name,checkins:S.checkins,badges:S.badges}));var s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return 'BUNNY1.'+btoa(s);}
+function decodeBackup(code){code=code.trim();if(code.indexOf('BUNNY1.')!==0)throw 0;var s=atob(code.slice(7)),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);var o=JSON.parse(new TextDecoder().decode(b));if(!o||typeof o.checkins!=='object')throw 0;return o;}
+function copyText(t,ta){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('已複製備份碼，貼到記事本或 LINE 保存吧');},function(){ta.select();toast('請長按選取後複製');});}
+  else{ta.select();try{document.execCommand('copy');toast('已複製備份碼');}catch(e){toast('請長按選取後複製');}}
+}
+function openSettings(){
+  var code=encodeBackup();
+  var m=openModal('<h3>設定</h3>'+
+    '<div><h4 style="margin:0 0 6px">暱稱</h4><input type="text" id="setName" maxlength="12" value="'+esc(S.name)+'" placeholder="例如：小美"><button class="btn pri" id="saveName" style="width:100%">儲存暱稱</button></div>'+
+    '<div class="set-sec"><h4>匯出備份碼</h4><p class="tip">換手機或紀錄不見時，可以用這串文字還原。建議每週複製一次，存到記事本或傳給自己。</p><textarea id="expCode" readonly>'+code+'</textarea><button class="btn blue" id="copyCode" style="width:100%">複製備份碼</button></div>'+
+    '<div class="set-sec"><h4>匯入備份碼</h4><p class="tip">貼上之前複製的備份碼，會<b>取代</b>目前的紀錄。</p><textarea id="impCode" placeholder="貼上 BUNNY1. 開頭的備份碼"></textarea><button class="btn" id="doImp" style="width:100%">匯入</button></div>'+
+    '<div class="set-sec"><h4>清除所有紀錄</h4><p class="tip">會刪除所有簽到和印章，無法復原（除非有備份碼）。</p><button class="btn danger" id="doReset" style="width:100%">清除紀錄</button></div>'+
+    '<div class="btns" style="margin-top:18px"><button class="btn" id="closeSet">關閉</button></div>');
+  m.querySelector('#saveName').onclick=function(){S.name=m.querySelector('#setName').value.trim().slice(0,12);save();render();toast('暱稱已更新');};
+  m.querySelector('#copyCode').onclick=function(){copyText(code,m.querySelector('#expCode'));};
+  m.querySelector('#doImp').onclick=function(){
+    var o;try{o=decodeBackup(m.querySelector('#impCode').value);}catch(e){toast('備份碼格式不對，請確認有完整貼上');return;}
+    var n=Object.keys(o.checkins).length;
+    confirmBox('確定要匯入嗎？','備份裡有 '+n+' 天的簽到紀錄，會取代目前手機上的紀錄。','匯入','blue',function(){
+      S.name=String(o.name||'');S.checkins={};
+      Object.keys(o.checkins).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(o.checkins[k]==='ontime'||o.checkins[k]==='makeup'))S.checkins[k]=o.checkins[k];});
+      S.badges=o.badges&&typeof o.badges==='object'?o.badges:{};syncBadges();save();closeModal(m);render();toast('匯入完成！');});
+  };
+  m.querySelector('#doReset').onclick=function(){
+    confirmBox('真的要清除嗎？','所有簽到和印章都會被刪除。建議先複製備份碼。','確定清除','danger',function(){
+      confirmBox('最後確認','清除後就無法復原了，確定嗎？','清除','danger',function(){var nm=S.name;S=blank();S.name=nm;S.hintDismissed=true;save();closeModal(m);render();toast('紀錄已清除');});});
+  };
+  m.querySelector('#closeSet').onclick=function(){closeModal(m);};
+}
+function onboarding(){
+  var m=openModal('<div class="center"><div style="width:110px;margin:0 auto 6px">'+bunnySVG(C.blue)+'</div><h3>嗨！我是讀書小兔</h3><p>我會陪你一起倒數到 2027/3/21 的郵政考試。<br>每天讀完書回來蓋個章，連續簽到就能收集專屬印章喔！</p></div><input type="text" id="obName" maxlength="12" placeholder="想要我怎麼叫你？（暱稱）"><div class="btns"><button class="btn pri" id="obGo">開始倒數！</button></div>',{mid:true,locked:true});
+  var go=function(){var v=m.querySelector('#obName').value.trim().slice(0,12);if(!v){toast('先輸入一個暱稱吧～');return;}S.name=v;save();closeModal(m);render();toast('歡迎你，'+v+'！一起加油 🐰');};
+  m.querySelector('#obGo').onclick=go;
+  m.querySelector('#obName').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+}
+
+/* ---------- events ---------- */
+$('cbtn').onclick=checkInToday;
+$('btnSet').onclick=openSettings;
+$('tabM').onclick=function(){view='month';renderCal();};
+$('tabW').onclick=function(){view='week';weekStart=null;renderCal();};
+$('cal').addEventListener('click',function(e){
+  var t=e.target.closest('[data-nav],[data-wnav],[data-d]');if(!t||t.disabled)return;
+  if(t.dataset.nav){viewMonth=addMonth(viewMonth,+t.dataset.nav);renderCal();}
+  else if(t.dataset.wnav){weekStart=addDays(weekStart,+t.dataset.wnav);renderCal();}
+  else tapDay(t.dataset.d);
+});
+$('badges').addEventListener('click',function(e){
+  var t=e.target.closest('[data-b]');if(!t)return;
+  var b=BADGES.filter(function(x){return x.id===t.dataset.b;})[0],got=S.badges[b.id];
+  var m=openModal('<div class="center"><div style="width:150px;margin:0 auto 8px;'+(got?'':'filter:grayscale(1);opacity:.3')+'">'+stampSVG(b)+'</div><h3>'+(got?b.name:'還沒解鎖的印章')+'</h3><p>'+(got?md(got)+' 獲得 ・ '+cond(b)+'達成':'條件：'+cond(b)+'簽到'+(b.type==='streak'?'（補簽不算連續）':'（補簽也算）'))+'</p><div class="btns"><button class="btn" data-x>關閉</button></div></div>',{mid:true});
+  m.querySelector('[data-x]').onclick=function(){closeModal(m);};
+});
+var lastDay=todayStr();
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&todayStr()!==lastDay){lastDay=todayStr();viewMonth=null;weekStart=null;render();}});
+
+syncBadges();save();render();
+if(!S.name)onboarding();
+})();
+</script>
+</body>
+</html>
