@@ -37,17 +37,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .iconbtn:active{transform:translate(2px,2px);box-shadow:none}
 
 /* hero */
-.hero{background:var(--yellow);position:relative;overflow:hidden;padding:20px 18px 16px}
-.hero::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:#FFDD6B;border:var(--line)}
-.hero-row{position:relative;display:flex;align-items:flex-end;gap:6px}
-.hero .bunny{width:104px;flex:none;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes bob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
-.hero-text{flex:1;text-align:right}
-.hero-label{font-size:15px;font-weight:700}
-.big{font-size:104px;line-height:.92;font-weight:900;color:var(--red);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;letter-spacing:-2px}
-.big small{font-size:28px;-webkit-text-stroke:0;color:var(--ink);letter-spacing:0;margin-left:4px}
-.hero-date{position:relative;margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
-.pill{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+[hidden]{display:none!important}
+.hero{position:relative;overflow:hidden;padding:18px 20px 16px;aspect-ratio:1.586/1;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;
+  background-color:var(--yellow);background-size:150px 150px;background-position:-12px -8px}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 60%)}
+.hero>*{position:relative;z-index:1}
+.hero-label{text-align:center;font-size:15px;font-weight:800;letter-spacing:1px}
+.hero-label span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;display:inline-block}
+.big{text-align:center;font-size:118px;line-height:.9;font-weight:900;color:var(--red);-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;letter-spacing:-2px;white-space:nowrap}
+.big small{position:absolute;bottom:10px;font-size:30px;color:var(--ink);-webkit-text-stroke:0;letter-spacing:0;margin-left:4px}
+.hero-date{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.cc{display:flex;flex-direction:column;gap:1px}
+.cc:last-child{text-align:right}
+.cc .l{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--ink);opacity:.75}
+.cc .v{font-size:14px;font-weight:900;letter-spacing:.5px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 
 /* hint */
 .hint{background:#E6F0FB;border-color:var(--blue);box-shadow:4px 4px 0 var(--blue);font-size:14px;line-height:1.6;display:flex;gap:10px;align-items:flex-start}
@@ -96,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day.today{border:3px solid var(--ink);background:#FFF3C4}
 .day.exam{background:#FFE2DF;border-color:var(--red)}
 .day .mk{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:56%;max-width:28px}
-.day .flag{position:absolute;bottom:2px;font-size:10px;color:var(--red);font-weight:900}
+.day .flag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:56%;width:auto;display:block}
 button.day{cursor:pointer}
 button.day:active{transform:scale(.94)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted);font-weight:700}
@@ -313,6 +316,18 @@ function stampSVG(b){
 /* daily stamp (red bunny face) and makeup check */
 var DAY_STAMP='<svg class="mk" viewBox="0 0 100 100" aria-label="已蓋章"><g stroke="'+C.ink+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="52" r="44" fill="'+C.red+'"/>'+ICONS.face.replace(/stroke-width="2"/,'stroke-width="3"')+'</g></svg>';
 var MAKEUP='<svg class="mk" viewBox="0 0 100 100" aria-label="補簽"><circle cx="50" cy="52" r="42" fill="#DCE8F7" stroke="'+C.blue+'" stroke-width="6"/><path d="M30 53 L45 68 L72 36" fill="none" stroke="'+C.blue+'" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var FLAG='<svg class="flag" viewBox="16 4 76 94" aria-label="考試日"><path d="M24 92 L24 10" stroke="'+C.ink+'" stroke-width="8" stroke-linecap="round"/><path d="M24 12 L84 30 L24 50 Z" fill="'+C.red+'" stroke="'+C.ink+'" stroke-width="6" stroke-linejoin="round"/></svg>';
+/* hero card background: tone-on-tone bunny motifs, tiled like a credit-card pattern */
+var WD_EN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+var HERO_BG=(function(){
+  var L='#FFDF73',D='#D9A21A';
+  function tone(s){return s.replace(/fill="#1F1F1F"/g,'fill="@D"').replace(/fill="#[0-9A-Fa-f]{3,6}"/g,'fill="'+L+'"').replace(/stroke="#[0-9A-Fa-f]{3,6}"/g,'stroke="'+D+'"').replace(/@D/g,D);}
+  function put(icon,x,y,s,r){return '<g transform="translate('+x+' '+y+') scale('+s+') rotate('+r+' 50 50)">'+tone(ICONS[icon])+'</g>';}
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"><g stroke="'+D+'" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="'+L+'">'+
+    put('face',-4,-2,.72,-8)+put('carrot',78,2,.62,22)+put('crown',4,80,.6,-12)+put('star',84,84,.55,14)+put('moon',58,52,.36,0)+
+    '<circle cx="66" cy="18" r="3" fill="'+D+'" stroke="none"/><circle cx="140" cy="70" r="3" fill="'+D+'" stroke="none"/><circle cx="20" cy="140" r="2.5" fill="'+D+'" stroke="none"/></g></svg>';
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+})();
 var BIG_STAMP='<svg viewBox="0 0 100 100"><g stroke="'+C.ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="46" fill="'+C.red+'"/><circle cx="50" cy="50" r="39" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>'+ICONS.face+'</g><text x="50" y="86" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="-apple-system,PingFang TC,sans-serif">今日完成</text></svg>';
 
 /* ---------- helpers ---------- */
@@ -389,10 +404,12 @@ function render(){
   $('hello').textContent=S.name?S.name+'，加油！':'加油！';
   var big,label;
   if(left>0){label='距離中華郵政考試還有';big='<span class="num">'+left+'</span><small>天</small>';}
-  else if(left===0){label='今天就是考試日！';big='<span class="num" style="font-size:64px">GO!</span>';}
-  else{label='考試結束了';big='<span class="num" style="font-size:52px">辛苦了</span>';}
-  $('hero').innerHTML='<div class="hero-row">'+bunnySVG(C.red)+'<div class="hero-text"><div class="hero-label">'+label+'</div><div class="big">'+big+'</div></div></div>'+
-    '<div class="hero-date"><span class="pill">考試日 2027/3/21（日）</span><span class="pill num">今天 '+md(T)+'（'+WD[wday(T)]+'）</span></div>';
+  else if(left===0){label='今天就是考試日！';big='<span class="num" style="font-size:96px">GO!</span>';}
+  else{label='考試結束了';big='<span class="num" style="font-size:64px">辛苦了</span>';}
+  var hero=$('hero');
+  if(!hero.dataset.bg){hero.style.backgroundImage=HERO_BG;hero.dataset.bg='1';}
+  hero.innerHTML='<div class="hero-label"><span>'+label+'</span></div><div class="big">'+big+'</div>'+
+    '<div class="hero-date"><div class="cc"><span class="l">TEST DAY</span><span class="v">2027.03.21 SUN</span></div><div class="cc"><span class="l">TODAY</span><span class="v">'+T.replace(/-/g,'.')+' '+WD_EN[wday(T)]+'</span></div></div>';
 
   var done=!!S.checkins[T];
   $('cbtn').className='cbtn'+(done?' done':'');
@@ -438,7 +455,7 @@ function renderCal(){
     for(var i=0;i<sw;i++)h+='<div class="day blank"></div>';
     for(var dd=1;dd<=dim;dd++){
       var d=viewMonth+'-'+p2(dd),cs=cellState(d,T),fut=cs.cls.indexOf('future')>=0;
-      var inner='<span class="num">'+dd+'</span>'+(cs.v==='ontime'?DAY_STAMP:cs.v==='makeup'?MAKEUP:(d===EXAM?'<span class="flag">🚩考試</span>':''));
+      var inner='<span class="num">'+dd+'</span>'+(cs.v==='ontime'?DAY_STAMP:cs.v==='makeup'?MAKEUP:(d===EXAM?FLAG:''));
       h+=fut?'<div class="day '+cs.cls.join(' ')+'">'+inner+'</div>':'<button class="day '+cs.cls.join(' ')+'" data-d="'+d+'" aria-label="'+md(d)+'">'+inner+'</button>';
     }
     h+='</div>';
