@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 60%)}
 .hero>*{position:relative;z-index:1}
 .hero-label{text-align:center;font-size:19px;font-weight:700;letter-spacing:2px;color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-.big .num{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Arial,sans-serif;font-weight:700;letter-spacing:-4px;filter:drop-shadow(3px 3px 0 rgba(31,31,31,.85))}
+.big .num{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Arial,sans-serif;font-weight:700;letter-spacing:-4px}
 .big{text-align:center;font-size:118px;line-height:.9;font-weight:900;color:var(--red);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;letter-spacing:-2px;white-space:nowrap}
 .big small{position:absolute;bottom:12px;font-size:30px;font-weight:500;color:var(--ink);-webkit-text-stroke:0;letter-spacing:0;margin-left:8px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;filter:none}
 .hero-date{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
@@ -216,15 +216,15 @@ var C={ink:'#1F1F1F',red:'#E0362C',blue:'#1F5FAE',navy:'#183E7A',yellow:'#F7C531
 var QUOTES=['今天的努力，是考場上的底氣。','一天一點點，上榜不是夢！','小兔子幫你蓋章了，好棒！','讀書辛苦了，早點休息喔。','持續就是最強的天賦。','離金榜又近了一步！','今天也有好好前進，給自己拍拍手。','慢慢來，比較快。','你比昨天的自己更厲害了。','考試那天，你會感謝今天的自己。','穩穩地，一步一步來。','累了就喝口水，明天繼續加油！','把今天做好，就是最好的準備。','郵差小兔在終點等你～','有讀就有分，今天賺到了！'];
 
 var BADGES=[
- {id:'first',name:'新手小兔章',type:'total',n:1,icon:'face',bg:C.yellow},
- {id:'s3',name:'紅蘿蔔章',type:'streak',n:3,icon:'carrot',bg:C.green},
- {id:'s7',name:'一週達人章',type:'streak',n:7,icon:'seven',bg:C.red},
- {id:'s14',name:'郵差小兔章',type:'streak',n:14,icon:'mail',bg:C.blue},
- {id:'s21',name:'習慣養成章',type:'streak',n:21,icon:'sprout',bg:C.yellow},
- {id:'s30',name:'滿月金章',type:'streak',n:30,icon:'moon',bg:C.navy},
- {id:'t50',name:'堅持之星章',type:'total',n:50,icon:'star',bg:C.red},
- {id:'s60',name:'郵筒章',type:'streak',n:60,icon:'mailbox',bg:C.yellow},
- {id:'t80',name:'金榜小兔大獎章',type:'total',n:80,icon:'crown',bg:C.red}
+ {id:'t1',name:'新手小兔章',type:'total',n:1,icon:'face',bg:C.yellow},
+ {id:'t7',name:'一週達人章',type:'total',n:7,icon:'seven',bg:C.red},
+ {id:'t14',name:'暖呼呼火鍋章',type:'total',n:14,icon:'hotpot',bg:C.green},
+ {id:'t28',name:'攻頂高山章',type:'total',n:28,icon:'mountain',bg:C.blue},
+ {id:'t42',name:'小兔新衣章',type:'total',n:42,icon:'clothes',bg:C.red},
+ {id:'t56',name:'智慧貓頭鷹章',type:'total',n:56,icon:'owl',bg:C.navy},
+ {id:'t70',name:'郵筒章',type:'total',n:70,icon:'mailbox',bg:C.yellow},
+ {id:'t84',name:'金榜皇冠章',type:'total',n:84,icon:'crown',bg:C.red},
+ {id:'exam',name:'好運蠟燭章',type:'exam',icon:'candle',bg:C.blue}
 ];
 
 /* ---------- storage ---------- */
@@ -267,7 +267,7 @@ function stats(){
   on.forEach(function(k){run=(prev&&diffDays(k,prev)===1)?run+1:1;if(run>best)best=run;prev=k;});
   return {cur:cur,best:best,total:Object.keys(c).length};
 }
-function earned(b,st){return b.type==='total'?st.total>=b.n:st.best>=b.n;}
+function earned(b,st){return b.type==='exam'?S.checkins[EXAM]==='ontime':st.total>=b.n;}
 function syncBadges(){
   var st=stats(),newly=[];
   BADGES.forEach(function(b){
@@ -276,7 +276,7 @@ function syncBadges(){
   });
   return newly;
 }
-function cond(b){return (b.type==='total'?'累計 ':'連續 ')+b.n+' 天';}
+function cond(b){return b.type==='exam'?'考試當天簽到':'累計 '+b.n+' 天';}
 
 /* ---------- SVG art (original picture-book bunny) ---------- */
 function bunnySVG(dress){
@@ -302,7 +302,25 @@ var ICONS={
   moon:'<circle cx="48" cy="52" r="23" fill="'+C.yellow+'"/><circle cx="59" cy="45" r="19" fill="'+C.navy+'" stroke="none"/><polygon points="'+starPts(66,66,6,2.6)+'" fill="#fff" stroke-width="1.5"/><polygon points="'+starPts(70,30,4.5,2)+'" fill="#fff" stroke-width="1.5"/>',
   star:'<polygon points="'+starPts(50,53,27,11)+'" fill="'+C.yellow+'"/>',
   mailbox:mbox(27,C.green)+mbox(53,C.red),
-  crown:'<polygon points="29,68 29,40 40,53 50,32 60,53 71,40 71,68" fill="'+C.yellow+'"/><rect x="29" y="68" width="42" height="8" fill="'+C.yellow+'"/><circle cx="50" cy="31" r="3.5" fill="#fff"/><circle cx="29" cy="39" r="3" fill="#fff"/><circle cx="71" cy="39" r="3" fill="#fff"/>'
+  crown:'<polygon points="29,68 29,40 40,53 50,32 60,53 71,40 71,68" fill="'+C.yellow+'"/><rect x="29" y="68" width="42" height="8" fill="'+C.yellow+'"/><circle cx="50" cy="31" r="3.5" fill="#fff"/><circle cx="29" cy="39" r="3" fill="#fff"/><circle cx="71" cy="39" r="3" fill="#fff"/>',
+  hotpot:'<path d="M38 40 Q33 34 38 28 Q43 22 38 16 M50 40 Q45 34 50 28 Q55 22 50 16 M62 40 Q57 34 62 28 Q67 22 62 16" fill="none" stroke="#fff" stroke-width="3.5"/>'+
+    '<circle cx="40" cy="49" r="6" fill="#7BC67E"/><circle cx="53" cy="47" r="6" fill="'+C.orange+'"/><circle cx="64" cy="49" r="5" fill="#fff"/>'+
+    '<path d="M25 53 L75 53 Q73 78 50 79 Q27 78 25 53 Z" fill="'+C.red+'"/><path d="M25 59 L17 59 M75 59 L83 59" stroke-width="4"/>'+
+    '<rect x="21" y="50" width="58" height="6" rx="3" fill="#fff"/>',
+  mountain:'<polygon points="22,74 46,30 70,74" fill="'+C.green+'"/><polygon points="50,74 66,46 82,74" fill="#7BC67E"/>'+
+    '<polygon points="46,30 38,45 43,42 46,47 50,42 54,45" fill="#fff" stroke-width="2.5"/>'+
+    '<path d="M46 30 L46 16" stroke-width="3"/><polygon points="46,16 57,20 46,24" fill="'+C.yellow+'" stroke-width="2.5"/>',
+  clothes:'<path d="M37 26 L44 26 Q50 33 56 26 L63 26 L79 38 L71 49 L66 45 L66 76 L34 76 L34 45 L29 49 L21 38 Z" fill="#fff"/>'+
+    '<path d="M50 62 C43 56 43 51 46.5 50 C49 49.5 50 52 50 52 C50 52 51 49.5 53.5 50 C57 51 57 56 50 62Z" fill="'+C.red+'" stroke-width="2"/>',
+  owl:'<polygon points="30,40 33,22 43,33" fill="#A8673A"/><polygon points="70,40 67,22 57,33" fill="#A8673A"/>'+
+    '<ellipse cx="50" cy="55" rx="23" ry="25" fill="#A8673A"/><ellipse cx="50" cy="67" rx="12" ry="10" fill="#EBCDA4" stroke-width="2.5"/>'+
+    '<circle cx="41" cy="47" r="8.5" fill="#fff"/><circle cx="59" cy="47" r="8.5" fill="#fff"/>'+
+    '<circle cx="42" cy="48" r="3.5" fill="'+C.ink+'" stroke="none"/><circle cx="58" cy="48" r="3.5" fill="'+C.ink+'" stroke="none"/>'+
+    '<polygon points="46.5,55 53.5,55 50,61" fill="'+C.yellow+'" stroke-width="2"/>',
+  candle:'<ellipse cx="50" cy="78" rx="21" ry="5.5" fill="'+C.yellow+'"/><rect x="40" y="44" width="20" height="33" rx="3" fill="#fff"/>'+
+    '<path d="M40 54 L60 50 M40 64 L60 60" stroke="'+C.red+'" stroke-width="3"/><path d="M50 44 L50 38" stroke-width="3"/>'+
+    '<path d="M50 16 Q61 29 50 39 Q39 29 50 16Z" fill="'+C.yellow+'"/><path d="M50 26 Q55 32 50 36 Q45 32 50 26Z" fill="'+C.orange+'" stroke="none"/>'+
+    '<path d="M28 30 L32 30 M30 28 L30 32 M70 24 L74 24 M72 22 L72 26" stroke="#fff" stroke-width="2"/>'
 };
 function stampSVG(b){
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="'+C.ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+
@@ -406,9 +424,11 @@ function render(){
   $('stats').innerHTML='<div class="stat"><div class="v num">'+st.cur+'</div><div class="k">連續天數</div></div><div class="stat"><div class="v num">'+st.best+'</div><div class="k">最長連續</div></div><div class="stat"><div class="v num">'+st.total+'</div><div class="k">累計天數</div></div>';
 
   var nb=BADGES.filter(function(b){return !S.badges[b.id];})[0];
-  if(nb){
-    var have=nb.type==='total'?st.total:st.cur, need=Math.max(nb.n-have,0), pct=Math.min(100,Math.round(have/nb.n*100));
-    $('nextBox').innerHTML='<div class="next">🎯 再'+(nb.type==='total'?'累計':'連續')+'簽到 <span class="num" style="color:'+C.red+';font-size:18px">'+need+'</span> 天，解鎖「'+nb.name+'」</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  if(nb&&nb.type==='exam'){
+    $('nextBox').innerHTML='<div class="next">🕯️ 考試當天（3/21）來簽到，就能解鎖「'+nb.name+'」，帶著好運進考場！</div>';
+  }else if(nb){
+    var need=Math.max(nb.n-st.total,0), pct=Math.min(100,Math.round(st.total/nb.n*100));
+    $('nextBox').innerHTML='<div class="next">🎯 再累計簽到 <span class="num" style="color:'+C.red+';font-size:18px">'+need+'</span> 天，解鎖「'+nb.name+'」</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
   }else{
     $('nextBox').innerHTML='<div class="next">🏆 全部印章都收集完成了！你真的超厲害！</div>';
   }
